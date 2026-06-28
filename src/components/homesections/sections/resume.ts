@@ -49,29 +49,39 @@ function getItemsToResumeFn(
 function getItemsToResumeHtmlFn(
     useEpisodeImages: boolean,
     mediaType: MediaType,
-    { enableOverflow }: SectionOptions
+    { enableOverflow }: SectionOptions,
 ) {
     return function (items: BaseItemDto[]) {
+        const seen = new Set<string>();
+        const deduped = items.filter((item) => {
+            const key = item.SeriesId ?? item.Id;
+            if (!key) return true;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+
         const cardLayout = false;
         return cardBuilder.getCardsHtml({
-            items: items,
+            items: deduped,
             preferThumb: true,
             inheritThumb: !useEpisodeImages,
-            shape: (mediaType === 'Book') ?
-                getPortraitShape(enableOverflow) :
-                getBackdropShape(enableOverflow),
+            shape:
+                mediaType === "Book"
+                    ? getPortraitShape(enableOverflow)
+                    : getBackdropShape(enableOverflow),
             overlayText: false,
             showTitle: true,
             showParentTitle: true,
             lazy: true,
             showDetailsMenu: true,
             overlayPlayButton: true,
-            context: 'home',
+            context: "home",
             centerText: !cardLayout,
             allowBottomPadding: false,
             cardLayout: cardLayout,
             showYear: true,
-            lines: 2
+            lines: 2,
         });
     };
 }
